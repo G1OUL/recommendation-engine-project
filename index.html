@@ -1,24 +1,139 @@
-{% extends "base.html" %}
-{% block content %}
-<div class="p-5 mb-4 bg-light rounded-3 text-center">
-    <div class="container-fluid py-5">
-        <h1 class="display-5 fw-bold">{{ t('welcome') }}</h1>
-        <p class="col-md-8 mx-auto fs-4">AI-Powered Loan Advisory Platform for Personalized Recommendations and Transparency.</p>
-        <a href="{{ url_for('auth.signup') }}" class="btn btn-primary btn-lg">Get Started</a>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Recommendation Engine</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        h1 { color: #38bdf8; text-align: center; }
+        p.subtitle { text-align: center; color: #94a3b8; margin-bottom: 30px; }
+        .box {
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+        label { display: block; margin-bottom: 10px; font-weight: bold; }
+        .tags-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .tag-checkbox {
+            background: #334155;
+            padding: 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+        .tag-checkbox:hover { background: #475569; }
+        button {
+            background: #0ea5e9;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+        }
+        button:hover { background: #0284c7; }
+        .result-item {
+            background: #334155;
+            padding: 12px 15px;
+            border-radius: 4px;
+            margin-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .score {
+            background: #0ea5e9;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>AI Recommendation Engine</h1>
+    <p class="subtitle">Jaccard Similarity Matching System</p>
+
+    <div class="box">
+        <label>Select Your Interests (Tags):</label>
+        <div class="tags-container" id="tagCheckboxes"></div>
+        <button onclick="calculateRecommendations()">Get Recommendations</button>
     </div>
-</div>
-<div class="row text-center mt-5">
-    <div class="col-md-4">
-        <h3>AI Recommendations</h3>
-        <p>Personalized loan suggestions based on your profile.</p>
+
+    <div class="box">
+        <h3>Ranked Results</h3>
+        <div id="resultsList"><p style="color: #94a3b8;">Select your interests and click generate to see matches.</p></div>
     </div>
-    <div class="col-md-4">
-        <h3>Hidden Cost Transparency</h3>
-        <p>See exactly what you'll pay with no hidden charges.</p>
-    </div>
-    <div class="col-md-4">
-        <h3>Approval Probability</h3>
-        <p>Know your chances before you apply.</p>
-    </div>
-</div>
-{% endblock %}
+
+    <script>
+        const catalog = [
+            { name: "Python for Beginners Course", tags: ["python", "beginner", "coding", "education"] },
+            { name: "Advanced Machine Learning Masterclass", tags: ["python", "ai", "machine-learning", "advanced"] },
+            { name: "Web Development Bootcamp", tags: ["javascript", "html", "web", "beginner"] },
+            { name: "Data Science & AI Handbook", tags: ["python", "ai", "data-science", "education"] },
+            { name: "Fullstack React Guide", tags: ["javascript", "react", "web", "advanced"] }
+        ];
+
+        const allTags = ["python", "beginner", "coding", "education", "ai", "machine-learning", "advanced", "javascript", "html", "web", "data-science", "react"];
+
+        // Render Checkboxes
+        const container = document.getElementById("tagCheckboxes");
+        allTags.forEach(tag => {
+            const label = document.createElement("label");
+            label.className = "tag-checkbox";
+            label.innerHTML = `<input type="checkbox" value="${tag}"> ${tag}`;
+            container.appendChild(label);
+        });
+
+        function calculateRecommendations() {
+            const checkedBoxes = document.querySelectorAll("input[type='checkbox']:checked");
+            const userProfile = Array.from(checkedBoxes).map(cb => cb.value);
+            const resultsDiv = document.getElementById("resultsList");
+
+            if (userProfile.length === 0) {
+                resultsDiv.innerHTML = "<p style='color: #f87171;'>Please select at least one interest tag.</p>";
+                return;
+            }
+
+            const scoredItems = catalog.map(item => {
+                const intersection = item.tags.filter(tag => userProfile.includes(tag)).length;
+                const union = new Set([...item.tags, ...userProfile]).size;
+                const score = union === 0 ? 0 : intersection / union;
+                return { name: item.name, score: score };
+            });
+
+            scoredItems.sort((a, b) => b.score - a.score);
+
+            resultsDiv.innerHTML = "";
+            scoredItems.forEach(item => {
+                const div = document.createElement("div");
+                div.className = "result-item";
+                div.innerHTML = `<span>${item.name}</span> <span class="score">Score: ${item.score.toFixed(2)}</span>`;
+                resultsDiv.appendChild(div);
+            });
+        }
+    </script>
+</body>
+</html>
